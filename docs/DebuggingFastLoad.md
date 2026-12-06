@@ -52,6 +52,8 @@ c128feb3ec2f:/$ psql -X -f /tmp/backupJune10-1048pmPlain  "wevoteserverdb"
 Those "CREATE ROLE" lines are only necessary if you have wiped the db with `docker compose down -v`, so otherwise you can
 skip them, or ignore the errors.
 
+Note:  If you are using pgAdmin to check the progress of this load, you may need to hard reload the pgAdmin webapp in the browser to see the updates.
+
 Then in the weconnect-client, in FastLoad.js in the function doFastLoad() **TEMPORARILY** change forceMaster to false
 ```
     /* HACK, DO NOT CHECKIN */ const forceMaster = false;  // Must be true, when checking in this file!  Override webAppConfig.STAFF_API_SERVER_API_ROOT_URL, since in this case we ALWAYS want to hit the master server
@@ -72,5 +74,84 @@ stevepodell@Steves-MBP-M1-Dec2021 weconnect-server % docker compose exec weconne
 person created id # 676
 # 
 ```
+#### Fastload for a copy  of the entire db in one pass -- December 2026
 
+```
+stevepodell@Steves-MBP-M1-Dec2021 weconnect-server % docker compose exec weconnect-db sh
+/ $ createdb temp_copy_wevoteserverdb
+/ $ pg_dump wevoteserverdb | psql temp_copy_wevoteserverdb
+SET
+...
+SET
+set_config
+------------
+(1 row)
+SET
+...
+SET
+CREATE TYPE
+ALTER TYPE
+...
+SET
+CREATE TABLE
+ALTER TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+...
+ALTER TABLE
+...ALTER TABLE
+COPY 1093
+COPY 0
+COPY 0
+COPY 814
+COPY 7
+COPY 3379
+COPY 8472
+COPY 4
+COPY 40
+COPY 0
+COPY 0
+COPY 13637
+COPY 0
+COPY 87
+COPY 0
+COPY 53
+COPY 250
+COPY 0
+COPY 56
+COPY 0
+COPY 0
+COPY 1133
+COPY 0
+COPY 0
+COPY 0
+COPY 0
+COPY 0
+COPY 0
+COPY 16
+COPY 81612
+setval
+--------
+3050
+(1 row)
 
+setval
+--------
+      1
+(1 row)
+
+...
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+...
+CREATE INDEX
+ALTER TABLE
+...
+ALTER TABLE
+REVOKE
+GRANT
+GRANT
+/ $ 
+```
+Then do anonymization on the copy table

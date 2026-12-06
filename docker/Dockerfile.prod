@@ -1,7 +1,20 @@
-FROM public.ecr.aws/docker/library/node:22
+FROM public.ecr.aws/docker/library/node:25
 
-# install postgresql-client for database health checks and debugging
-RUN apt-get update && apt-get install -y postgresql-client && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=apt \
+    apt update && \
+    apt install --no-install-recommends -y libpq-dev curl gnupg2 lsb-release apt-transport-https ca-certificates openssl
+
+# Add the PGDG apt repo
+RUN echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list
+
+# Trust the PGDG gpg key
+RUN curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc| gpg --dearmor -o /etc/apt/trusted.gpg.d/postgresql.gpg
+
+# install postgresql-client for database health checks and debugging, plus fastload requiring compatible versions of pg_dump and psql
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked,id=apt \
+    apt update \
+    && apt -y install postgresql-16 \
+    && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
 WORKDIR /app
