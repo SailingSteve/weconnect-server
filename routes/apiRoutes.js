@@ -15,6 +15,7 @@ const { getStatus } = require('../controllers/statusController');
 const { getAllowableTables } = require('../controllers/FastLoad/allowableTables');
 const { getOneFastLoadTable, getPostgresTableStatistics } = require('../controllers/FastLoad/retrieveTables');
 const { localReplaceTable } = require('../controllers/FastLoad/localReplaceTables');
+const { getFastLoadDbCopy } = require('../controllers/FastLoad/getFastLoadDbCopy');
 
 /**
  * WeConnect API routes.
@@ -56,6 +57,7 @@ module.exports = function setupWeConnectRoutes (weconnectServer) {
 
   weconnectServer.post('/apis/v1/answer-list-save', questionnaireApiController.answerListSave);
   weconnectServer.post('/apis/v1/donations-add-status', personApiController.donationsAddStatus);
+  weconnectServer.post('/apis/v1/fast-load-db-copy-retrieve', getFastLoadDbCopy);
   weconnectServer.post('/apis/v1/fast-load-get-allowable-tables', getAllowableTables);
   weconnectServer.post('/apis/v1/fast-load-local-table-replace', localReplaceTable);
   weconnectServer.post('/apis/v1/fast-load-table-retrieve', getOneFastLoadTable);
